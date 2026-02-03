@@ -1,0 +1,117 @@
+{
+    "prizes": [
+        {
+            "id": 0,
+            "label": "Intersport 10€",
+            "code": "SPORT",
+            "color": "#005697",
+            "prob": 0.1,
+            "qty": 100
+        },
+        {
+            "id": 1,
+            "label": "JACKPOT 500€",
+            "code": "JACKPOT",
+            "color": "#ffd700",
+            "prob": 1e-05,
+            "qty": 1
+        },
+        {
+            "id": 2,
+            "label": "Ikea 20€",
+            "code": "HOME",
+            "color": "#0051ba",
+            "prob": 0.049,
+            "qty": 50
+        },
+        {
+            "id": 3,
+            "label": "Leroy Merlin 5€",
+            "code": "BRICO",
+            "color": "#77bc1f",
+            "prob": 0.1,
+            "qty": 100
+        },
+        {
+            "id": 4,
+            "label": "Zalando 10€",
+            "code": "FASHION",
+            "color": "#ff6900",
+            "prob": 0.08,
+            "qty": 80
+        },
+        {
+            "id": 5,
+            "label": "CASH 10€",
+            "code": "CASH10",
+            "color": "#333333",
+            "prob": 0.05,
+            "qty": 20
+        },
+        {
+            "id": 6,
+            "label": "Fnac 3€",
+            "code": "CULTURE",
+            "color": "#eab700",
+            "prob": 0.15,
+            "qty": 200
+        },
+        {
+            "id": 7,
+            "label": "Darty 3€",
+            "code": "ELECTRO",
+            "color": "#ed1c24",
+            "prob": 0.15,
+            "qty": 199
+        },
+        {
+            "id": 8,
+            "label": "CASH 25€",
+            "code": "CASH25",
+            "color": "#444444",
+            "prob": 0.02,
+            "qty": 10
+        },
+        {
+            "id": 9,
+            "label": "But 5€",
+            "code": "DECO",
+            "color": "#da291c",
+            "prob": 0.1,
+            "qty": 100
+        },
+        {
+            "id": 10,
+            "label": "La Redoute 3€",
+            "code": "STYLE",
+            "color": "#222222",
+            "prob": 0.1,
+            "qty": 150
+        },
+        {
+            "id": 11,
+            "label": "CASH 15€",
+            "code": "CASH15",
+            "color": "#555555",
+            "prob": 0.04,
+            "qty": 15
+        },
+        {
+            "id": 12,
+            "label": "Okaidi 10€",
+            "code": "KIDS",
+            "color": "#009fe3",
+            "prob": 0.001,
+            "qty": 100
+        }
+    ],
+    "leads": [
+        {
+            "prenom": "christopher",
+            "email": "lerider.christopher@gmail.com",
+            "age": "20",
+            "gain": "Darty 3€",
+            "code": "ELECTRO-4971"
+        }
+    ]
+}

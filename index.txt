@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Surpriz - Tentez votre chance</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* PALETTE SURPRIZ */
+            --surpriz-blue: #004e92;   /* Le bleu du texte Surpri */
+            --surpriz-dark: #0b1023;   /* Fond très sombre */
+            --surpriz-red: #da291c;    /* Le rouge du Z */
+            --surpriz-cyan: #00c6ff;   /* Accent cadeau */
+            --text-white: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.08); /* Effet verre plus subtil */
+            --glass-border: rgba(255, 255, 255, 0.15);
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            /* Dégradé profond inspiré du logo */
+            background: radial-gradient(circle at top center, #1e3c72, var(--surpriz-dark) 80%);
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* HEADER & LOGO SURPRIZ */
+        header {
+            padding: 25px;
+            text-align: center;
+            z-index: 20;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .brand-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Simulation du logo en CSS */
+        .logo-text {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            color: var(--text-white);
+            text-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .text-blue { color: #fff; } /* On garde blanc sur fond foncé ou bleu clair */
+        .text-red { 
+            color: var(--surpriz-red); 
+            font-size: 3rem; /* Le Z est plus grand */
+            font-weight: 900;
+            position: relative;
+            top: 3px;
+            text-shadow: 0 0 15px rgba(218, 41, 28, 0.6);
+        }
+
+        .gift-icon {
+            font-size: 2.5rem;
+            animation: bounce 2s infinite;
+        }
+
+        /* MAIN CONTAINER */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 20px;
+            position: relative;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* FORMULAIRE DESIGN CADEAU */
+        #userForm {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px 30px;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Petite barre déco en haut du form */
+        #userForm::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 6px;
+            background: linear-gradient(90deg, var(--surpriz-blue), var(--surpriz-red), var(--surpriz-cyan));
+        }
+
+        #userForm h2 { 
+            margin-top: 10px; 
+            font-size: 1.6rem; 
+            font-weight: 800;
+            background: linear-gradient(to right, #fff, #ddd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        input {
+            width: 100%;
+            padding: 18px;
+            margin: 10px 0;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            background: rgba(11, 16, 35, 0.6); /* Fond sombre pour input */
+            color: white;
+            transition: border 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--surpriz-cyan);
+            box-shadow: 0 0 15px rgba(0, 198, 255, 0.2);
+        }
+
+        /* LE BOUTON ROUGE (Z) */
+        button.cta-btn {
+            background: linear-gradient(135deg, var(--surpriz-red), #b30000);
+            color: white;
+            border: none;
+            padding: 20px;
+            width: 100%;
+            font-size: 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 25px rgba(218, 41, 28, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button.cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(218, 41, 28, 0.5);
+        }
+
+        button.cta-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shine 3s infinite;
+        }
+
+        /* ROUE CONTAINER */
+        #wheelContainer {
+            position: relative;
+            display: none;
+            width: 90vw;
+            max-width: 480px;
+            aspect-ratio: 1/1;
+            animation: zoomIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-bottom: 40px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 0 60px rgba(0, 78, 146, 0.4);
+            border: 8px solid white; /* Bordure blanche propre */
+            box-sizing: border-box;
+        }
+
+        .arrow {
+            position: absolute;
+            top: 50%;
+            right: -20px;
+            transform: translateY(-50%);
+            width: 0; 
+            height: 0; 
+            border-top: 30px solid transparent;
+            border-bottom: 30px solid transparent;
+            border-right: 50px solid var(--surpriz-red); /* Flèche rouge */
+            filter: drop-shadow(-4px 4px 5px rgba(0,0,0,0.4));
+            z-index: 10;
+        }
+
+        /* PUB NATIVE MODERNE */
+        .ad-wrapper {
+            width: 100%;
+            max-width: 420px;
+            margin-top: 20px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            animation: slideUp 1s ease-out;
+        }
+        
+        /* FOOTER */
+        footer {
+            margin-top: auto;
+            padding: 30px 20px;
+            font-size: 0.8rem;
+            text-align: center;
+            color: rgba(255,255,255,0.4);
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        footer a { color: var(--surpriz-cyan); text-decoration: none; }
+
+        /* ANIMATIONS */
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes shine { 0% { left: -100%; } 20% { left: 100%; } 100% { left: 100%; } }
+        @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes fadeInDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* MODAL */
+        #winnerModal {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,10,30,0.95);
+            backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 100; opacity: 0; pointer-events: none;
+            transition: opacity 0.5s;
+        }
+        .modal-content {
+            background: white; color: #333; padding: 40px;
+            border-radius: 24px; width: 90%; max-width: 400px;
+            text-align: center; transform: scale(0.8);
+            box-shadow: 0 0 50px rgba(218, 41, 28, 0.5);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .show-modal { opacity: 1 !important; pointer-events: all !important; }
+        .show-modal .modal-content { transform: scale(1); }
+        .hidden { display: none !important; }
+        .promo-box {
+            background: #f0f4ff; border: 2px dashed var(--surpriz-blue);
+            padding: 15px; margin: 20px 0;
+            font-family: 'Courier New', monospace; font-size: 1.4rem; font-weight: bold;
+            color: var(--surpriz-blue); letter-spacing: 2px;
+        }
+
+        /* Classes utilitaires pour la pub */
+        .ad-header { background: #f8f8f8; color: #888; padding: 8px 15px; font-size: 0.7rem; font-weight: bold; display:flex; justify-content:space-between; }
+        .ad-content { position: relative; height: 220px; background: #000; overflow:hidden; }
+        .ad-video-bg { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; }
+        .ad-overlay { position: absolute; top:0; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+        .free-logo-sim { background: #cc0000; color:white; font-family:sans-serif; font-weight:900; padding:5px 15px; font-size:2rem; border-radius:4px; box-shadow:0 5px 15px rgba(0,0,0,0.3); margin-bottom:10px; }
+        .ad-text { color:white; font-weight:800; font-size:1.4rem; text-shadow:0 2px 5px rgba(0,0,0,0.8); text-align:center; line-height:1.2; }
+        .ad-cta { margin-top:15px; background:white; color:#cc0000; padding:10px 25px; border-radius:50px; border:none; font-weight:bold; font-size:0.9rem; text-transform:uppercase; cursor:pointer; transition:transform 0.2s; }
+        .ad-cta:hover { transform:scale(1.05); }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-container">
+            <div class="gift-icon">🎁</div>
+            <div class="logo-text">
+                <span class="text-blue">Surpri</span><span class="text-red">Z</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div id="userForm">
+            <h2>✨ Le Grand Jeu 100% Gagnant</h2>
+            <p style="color:rgba(255,255,255,0.8);">Plus que quelques instants pour découvrir votre cadeau surprise !</p>
+            
+            <form id="detailsForm">
+                <input type="text" id="prenom" placeholder="Votre Prénom" required>
+                <input type="number" id="age" placeholder="Votre Âge" required>
+                <input type="email" id="email" placeholder="Votre Email" required>
+                <button type="submit" class="cta-btn">Lancer la Roue !</button>
+            </form>
+            
+            <p style="font-size: 0.7rem; margin-top: 15px; opacity: 0.5;">Jeu gratuit sans obligation d'achat.</p>
+        </div>
+
+        <div id="wheelContainer">
+            <div class="arrow"></div>
+            <canvas id="wheelCanvas" width="800" height="800"></canvas>
+        </div>
+
+        <div class="ad-wrapper">
+            <div class="ad-header"><span>Sponsorisé par Free</span><span>✕</span></div>
+            <div class="ad-content">
+                <video class="ad-video-bg" autoplay loop muted playsinline>
+                    <source src="https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-blue-circuit-board-loop-3037-large.mp4" type="video/mp4">
+                </video>
+                <div class="ad-overlay">
+                    <div class="free-logo-sim">free</div>
+                    <div class="ad-text">LA FIBRE<br>À PRIX CASSÉ</div>
+                    <button class="ad-cta">Profiter de l'offre</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p><strong>SURPRIZ SAS</strong> - Le spécialiste du jeu concours</p>
+        <p>18 rue Carnot, 95360 Montmagny - SIRET : 882 456 789 00014</p>
+        <p><a href="#">Règlement</a> - <a href="#">Données personnelles</a></p>
+        <p>© 2026 Surpriz. Tous droits réservés.</p>
+    </footer>
+
+    <div id="winnerModal">
+        <div class="modal-content">
+            <div style="font-size:3rem; margin-bottom:10px;">🎁</div>
+            <h2 style="color: #004e92; text-transform: uppercase; margin:0;">Félicitations !</h2>
+            <p style="font-size: 1.1rem; color:#555;">Vous avez gagné :</p>
+            
+            <h3 id="prizeName" style="color: #da291c; font-size: 1.6rem; margin: 15px 0; font-weight:900;"></h3>
+            
+            <p>Code Promo :</p>
+            <div class="promo-box" id="promoCode"></div>
+            
+            <p style="font-size: 0.8rem; color: #888;">
+                Envoyé à <span id="userEmailConfirm" style="font-weight:bold; color:#333;"></span>.<br>
+            </p>
+            <button class="cta-btn" style="margin-top:10px; padding:15px;" onclick="location.reload()">Rejouer</button>
+        </div>
+    </div>
+
+<script>
+    // --- PARTIE JAVASCRIPT ---
+    // (Identique à la logique précédente pour la connexion Backend)
+    
+    let prizes = [];
+    // Configuration de base au cas où le serveur tarde (Couleurs adaptées à Surpriz)
+    const fallbackPrizes = [
+        { label: "Chargement...", color: "#004e92", text: "#fff" },
+        { label: "Chargement...", color: "#da291c", text: "#fff" }
+    ];
+    
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width; 
+    const center = width / 2;
+    let arcSize = 0;
+    let currentAngle = 0;
+    let isSpinning = false;
+
+    // --- CHARGEMENT DYNAMIQUE ---
+    window.onload = function() {
+        fetch('/api/config')
+            .then(response => response.json())
+            .then(data => {
+                prizes = data;
+                if(prizes.length > 0) {
+                    arcSize = (2 * Math.PI) / prizes.length;
+                    drawWheel();
+                }
+            })
+            .catch(err => {
+                console.error("Mode hors ligne ou erreur:", err);
+                prizes = fallbackPrizes;
+                arcSize = (2 * Math.PI) / prizes.length;
+                drawWheel();
+            });
+    };
+
+    function drawWheel() {
+        if(prizes.length === 0) return;
+
+        prizes.forEach((prize, i) => {
+            const angle = i * arcSize + currentAngle;
+            ctx.beginPath();
+            ctx.moveTo(center, center);
+            ctx.arc(center, center, center - 20, angle, angle + arcSize);
+            
+            // On utilise les couleurs du serveur, ou celles du thème Surpriz si on reconfigure
+            ctx.fillStyle = prize.color;
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(center, center);
+            ctx.rotate(angle + arcSize / 2);
+            ctx.textAlign = "right";
+            ctx.fillStyle = prize.text ? prize.text : "#fff";
+            ctx.font = "bold 24px 'Montserrat', Arial"; // Font mise à jour
+            
+            let displayLabel = prize.label;
+            if(displayLabel.length > 15) displayLabel = displayLabel.substring(0, 12) + "..";
+            ctx.fillText(displayLabel, center - 50, 8);
+            ctx.restore();
+        });
+        
+        // Centre de la roue (Style Surpriz)
+        ctx.beginPath();
+        ctx.arc(center, center, 80, 0, 2 * Math.PI);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = "#da291c"; // Contour rouge
+        ctx.stroke();
+
+        // Texte central
+        ctx.fillStyle = "#004e92";
+        ctx.font = "900 40px 'Montserrat'";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("GO", center, center);
+    }
+
+    function easeOutQuint(x) { return 1 - Math.pow(1 - x, 5); }
+
+    function spinWheel() {
+        if (isSpinning) return;
+        
+        const emailUser = document.getElementById('email').value;
+        const prenomUser = document.getElementById('prenom').value;
+        const ageUser = document.getElementById('age').value;
+
+        fetch('/api/spin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: emailUser, prenom: prenomUser, age: ageUser })
+        })
+        .then(response => response.json())
+        .then(data => {
+            isSpinning = true;
+            
+            const winningId = data.winning_id;
+            const winningIndex = prizes.findIndex(p => p.id === winningId);
+            const winningPrize = prizes[winningIndex];
+
+            const segmentCenter = (winningIndex * arcSize) + (arcSize / 2);
+            const totalRotations = 8; 
+            const baseRotation = Math.PI * 2 * totalRotations;
+            const targetRotation = baseRotation - segmentCenter;
+
+            const duration = 8000; 
+            const startTime = performance.now();
+            const startAngle = currentAngle;
+
+            function animate(time) {
+                const elapsed = time - startTime;
+                const t = Math.min(elapsed / duration, 1);
+                const ease = easeOutQuint(t);
+
+                currentAngle = startAngle + (targetRotation * ease);
+                drawWheel();
+
+                if (t < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    currentAngle = currentAngle % (Math.PI * 2);
+                    finalWin(winningPrize, data.promo_code);
+                }
+            }
+            requestAnimationFrame(animate);
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert("Erreur de connexion serveur. Assurez-vous que 'python app.py' tourne.");
+        });
+    }
+
+    // EVENTS
+    const form = document.getElementById('detailsForm');
+    const formContainer = document.getElementById('userForm');
+    const wheelContainer = document.getElementById('wheelContainer');
+    const modal = document.getElementById('winnerModal');
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('email').value;
+        document.getElementById('userEmailConfirm').innerText = email;
+
+        // Effet de zoom-out sur le formulaire
+        formContainer.style.transform = "scale(0.8) translateY(-100vh)";
+        formContainer.style.opacity = "0";
+        
+        setTimeout(() => {
+            formContainer.classList.add('hidden');
+            wheelContainer.style.display = 'block';
+            setTimeout(spinWheel, 500);
+        }, 500);
+    });
+
+    function finalWin(prize, realCode) {
+        // Confettis aux couleurs de Surpriz (Bleu/Rouge/Or)
+        confetti({
+            particleCount: 200,
+            spread: 100,
+            origin: { y: 0.6 },
+            colors: ['#004e92', '#da291c', '#FFD700', '#00c6ff']
+        });
+
+        document.getElementById('prizeName').innerText = prize.label;
+        document.getElementById('promoCode').innerText = realCode;
+
+        setTimeout(() => {
+            modal.classList.add('show-modal');
+        }, 1500);
+    }
+</script>
+</body>
+</html>
